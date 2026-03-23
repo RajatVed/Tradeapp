@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Gold & Silver Trade Manager</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.users-hint {
+  margin-top:28px;
+  border-top:1px solid rgba(240,192,64,0.1);
+  padding-top:20px;
+}
+.users-hint p {
+  font-size:11px; color:rgba(240,192,64,0.35);
+  text-align:center; margin-bottom:10px;
+  text-transform:uppercase; letter-spacing:1px;
+}
+.users-grid {
+  display:grid; grid-template-columns:repeat(5,1fr); gap:6px;
+}
+.user-chip {
+  background:rgba(240,192,64,0.06);
+  border:1px solid rgba(240,192,64,0.1);
+  border-radius:8px; padding:7px 4px;
+  text-align:center; cursor:pointer;
+  transition:all 0.2s;
+}
+.user-chip:hover {
+  background:rgba(240,192,64,0.12);
+  border-color:rgba(240,192,64,0.25);
+}
+.user-chip .u-avatar {
+  width:28px; height:28px;
+  background:linear-gradient(135deg, var(--gold), var(--gold-mid));
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; color:var(--dark);
+  margin:0 auto 5px;
+}
+.user-chip .u-name { font-size:10px; color:rgba(240,192,64,0.5); }
+.user-chip .u-pin  { font-size:9px;  color:rgba(240,192,64,0.3); margin-top:2px; font-family:monospace; letter-spacing:1px; }
+
+.error-msg {
+  background:rgba(192,57,43,0.15);
+  border:1px solid rgba(192,57,43,0.3);
+  color:#e74c3c;
+  padding:10px 14px;
+  border-radius:8px;
+  font-size:13px;
+  margin-bottom:16px;
+  display:none;
+}
+.error-msg.show { display:block; }
+</style>
+</head>
+<body>
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-gem">💎</div>
+      <h1>Trade Manager</h1>
+      <p>Gold & Silver Business Suite</p>
+    </div>
+
+    <div class="error-msg" id="error-msg">Invalid username or PIN. Please try again.</div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="fg">
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Enter username" autocomplete="username" onkeydown="if(event.key==='Enter')login()">
+      </div>
+      <div class="fg">
+        <label>PIN</label>
+        <input type="password" id="pin" placeholder="Enter PIN" inputmode="numeric" maxlength="8" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+      </div>
+      <button class="login-btn" onclick="login()">Sign In →</button>
+    </div>
+
+    <div class="users-hint">
+      <p>Quick Select User</p>
+      <div class="users-grid" id="users-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+// Check if already logged in
+if (Auth.current()) window.location.href = 'pages/dashboard.html';
+
+// Render user chips
+const grid = document.getElementById('users-grid');
+USERS.forEach(u => {
+  const el = document.createElement('div');
+  el.className = 'user-chip';
+  el.innerHTML = `
+    <div class="u-avatar">${u.name[0]}</div>
+    <div class="u-name">${u.name}</div>
+    <div class="u-pin">PIN: ${u.pin}</div>
+  `;
+  el.onclick = () => {
+    document.getElementById('username').value = u.username;
+    document.getElementById('pin').value = u.pin;
+    login();
+  };
+  grid.appendChild(el);
+});
+
+function login() {
+  const username = document.getElementById('username').value.trim();
+  const pin      = document.getElementById('pin').value.trim();
+  const errEl    = document.getElementById('error-msg');
+  errEl.classList.remove('show');
+
+  if (!username || !pin) {
+    errEl.textContent = 'Please enter username and PIN.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  const user = Auth.login(username, pin);
+  if (user) {
+    window.location.href = 'pages/dashboard.html';
+  } else {
+    errEl.textContent = 'Invalid username or PIN.';
+    errEl.classList.add('show');
+    document.getElementById('pin').value = '';
+    document.getElementById('pin').focus();
+  }
+}
+</script>
+</body>
+</html>

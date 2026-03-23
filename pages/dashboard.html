@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Trade Manager</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <button class="btn-icon mobile-menu-btn" style="display:none;background:transparent;border:1px solid rgba(240,192,64,0.2);color:var(--gold-light);" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+  <a href="dashboard.html" class="topbar-logo"><div class="logo-icon">💎</div>Trade Manager</a>
+  <div class="topbar-sep"></div>
+  <div class="topbar-user">
+    <span>Hello, <strong id="topbar-user-name">—</strong></span>
+    <div class="topbar-avatar" id="topbar-avatar">?</div>
+  </div>
+  <button class="btn btn-outline btn-sm" onclick="openSettings()" style="border-color:rgba(240,192,64,0.2);color:var(--gold-light);">⚙ Settings</button>
+  <button class="topbar-logout" onclick="Auth.logout()">Sign Out</button>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section-label">Main</div>
+  <a href="dashboard.html" class="sidebar-link active"><span class="icon">🏠</span> Dashboard</a>
+  <div class="sidebar-section-label">Transactions</div>
+  <a href="purchase.html" class="sidebar-link"><span class="icon">📥</span> Purchase Entry</a>
+  <a href="sales.html"    class="sidebar-link"><span class="icon">📤</span> Sales Entry</a>
+  <a href="vendor.html"   class="sidebar-link"><span class="icon">🤝</span> Vendor Bhav Cut</a>
+  <div class="sidebar-section-label">Master Data</div>
+  <a href="items.html"    class="sidebar-link"><span class="icon">💍</span> Items Master</a>
+  <a href="vendors.html"  class="sidebar-link"><span class="icon">👥</span> Vendors Master</a>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>Dashboard</h1>
+      <p id="dash-greeting">Welcome back!</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <span id="dash-date" style="font-size:13px;color:var(--text-soft);align-self:center;"></span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid" id="stat-grid">
+    <div class="stat-card">
+      <div class="stat-icon">💍</div>
+      <div class="stat-label">Gold Items</div>
+      <div class="stat-value" id="stat-gold-items">—</div>
+      <div class="stat-sub">Active items in master</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🪙</div>
+      <div class="stat-label">Silver Items</div>
+      <div class="stat-value" id="stat-silver-items">—</div>
+      <div class="stat-sub">Active items in master</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🤝</div>
+      <div class="stat-label">Gold Vendors</div>
+      <div class="stat-value" id="stat-gold-vendors">—</div>
+      <div class="stat-sub">Registered vendors</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🏪</div>
+      <div class="stat-label">Silver Vendors</div>
+      <div class="stat-value" id="stat-silver-vendors">—</div>
+      <div class="stat-sub">Registered vendors</div>
+    </div>
+  </div>
+
+  <!-- Quick access cards -->
+  <h2 style="margin-bottom:20px;color:var(--dark);">Quick Access</h2>
+  <div class="home-grid">
+    <a href="purchase.html" class="home-card">
+      <div class="home-card-num">01</div>
+      <div class="home-card-icon" style="background:rgba(184,134,11,0.1);">📥</div>
+      <h3>Purchase Entry</h3>
+      <p>Record items purchased from gold & silver vendors with weight, fine, and purity details.</p>
+      <div class="tags">
+        <span class="tag">Date</span><span class="tag">Vendor</span><span class="tag">Net Weight</span>
+        <span class="tag">Fine</span><span class="tag">Purity %</span><span class="tag">Photos</span>
+      </div>
+      <div class="card-cta">Open Form →</div>
+    </a>
+
+    <a href="sales.html" class="home-card">
+      <div class="home-card-num">02</div>
+      <div class="home-card-icon" style="background:rgba(26,122,74,0.1);">📤</div>
+      <h3>Sales Entry</h3>
+      <p>Log sale transactions with item weight, pieces, and final sale amount.</p>
+      <div class="tags">
+        <span class="tag">Item</span><span class="tag">Weight</span><span class="tag">Pieces</span><span class="tag">Amount</span>
+      </div>
+      <div class="card-cta">Open Form →</div>
+    </a>
+
+    <a href="vendor.html" class="home-card">
+      <div class="home-card-num">03</div>
+      <div class="home-card-icon" style="background:rgba(112,128,144,0.1);">🤝</div>
+      <h3>Vendor Bhav Cut</h3>
+      <p>Record bhav cut settlements — fine weight, rate, calculated amount, and payment given.</p>
+      <div class="tags">
+        <span class="tag">Fine Wt</span><span class="tag">Rate</span><span class="tag">Amount</span><span class="tag">Given</span>
+      </div>
+      <div class="card-cta">Open Form →</div>
+    </a>
+
+    <a href="items.html" class="home-card">
+      <div class="home-card-num">04</div>
+      <div class="home-card-icon" style="background:rgba(26,82,118,0.1);">💍</div>
+      <h3>Items Master</h3>
+      <p>Manage item opening balances — weight, dabba weight, total, and description.</p>
+      <div class="tags">
+        <span class="tag">Opening Wt</span><span class="tag">Dabba Wt</span><span class="tag">Total Wt</span>
+      </div>
+      <div class="card-cta">Manage Items →</div>
+    </a>
+
+    <a href="vendors.html" class="home-card">
+      <div class="home-card-num">05</div>
+      <div class="home-card-icon" style="background:rgba(142,68,173,0.1);">👥</div>
+      <h3>Vendors Master</h3>
+      <p>Add & manage vendors with opening fine balance and last billed amount.</p>
+      <div class="tags">
+        <span class="tag">Opening Fine</span><span class="tag">Opening Amt</span><span class="tag">Last Bill</span>
+      </div>
+      <div class="card-cta">Manage Vendors →</div>
+    </a>
+  </div>
+
+  <!-- Sync status -->
+  <div id="sync-status" class="mt-24" style="display:none;"></div>
+</main>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settings-modal" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h2>⚙️ Application Settings</h2>
+    <p class="modal-sub">Configure Google Apps Script URL to sync all data to Google Sheets.</p>
+    <div class="fg">
+      <label>Google Apps Script Web App URL</label>
+      <input type="url" id="modal-script-url" placeholder="https://script.google.com/macros/s/…/exec">
+    </div>
+    <div style="background:var(--gold-pale);border:1px solid var(--gold-border);border-radius:10px;padding:14px;margin-top:14px;font-size:12.5px;color:var(--text-soft);line-height:1.9;">
+      <strong>How to connect Google Sheets:</strong><br>
+      1. Open your Google Sheet → <em>Extensions → Apps Script</em><br>
+      2. Paste the <code>Code.gs</code> file content<br>
+      3. Deploy → New Deployment → Web App<br>
+      4. Execute as: <em>Me</em>, Access: <em>Anyone</em><br>
+      5. Copy URL → paste above → Save
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveSettings()">Save Settings</button>
+      <button class="btn btn-outline" onclick="closeSettings()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+const u = Auth.require();
+if (u) {
+  initTopbar();
+  document.getElementById('dash-greeting').textContent = `Welcome back, ${u.name}! Role: ${u.role}`;
+  document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  // Load stats from Store
+  const d = Store.load();
+  document.getElementById('stat-gold-items').textContent    = d.goldItems.length;
+  document.getElementById('stat-silver-items').textContent  = d.silverItems.length;
+  document.getElementById('stat-gold-vendors').textContent  = d.goldVendors.length;
+  document.getElementById('stat-silver-vendors').textContent= d.silverVendors.length;
+
+  // Show sync warning if no URL
+  if (!Config.scriptUrl) {
+    const el = document.getElementById('sync-status');
+    el.style.display = 'block';
+    el.innerHTML = '<div class="alert alert-info">⚠️ Google Sheets is not yet connected. Click <strong>Settings</strong> in the top bar to add your Apps Script URL and enable data sync.</div>';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!-- layout.html — copy this snippet into every page -->
+<!-- ── Topbar ── -->
+<nav class="topbar">
+  <button class="btn-icon mobile-menu-btn" style="display:none;background:transparent;border:1px solid rgba(240,192,64,0.2);color:var(--gold-light);" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+  <a href="dashboard.html" class="topbar-logo">
+    <div class="logo-icon">💎</div>
+    Trade Manager
+  </a>
+  <div class="topbar-sep"></div>
+  <div class="topbar-user">
+    <span>Logged in as <strong id="topbar-user-name">—</strong></span>
+    <div class="topbar-avatar" id="topbar-avatar">?</div>
+  </div>
+  <button class="btn btn-outline btn-sm" onclick="openSettings()" style="border-color:rgba(240,192,64,0.2);color:var(--gold-light);">⚙ Settings</button>
+  <button class="topbar-logout" onclick="Auth.logout()">Sign Out</button>
+</nav>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <div class="sidebar-section-label">Main</div>
+  <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+
+  <div class="sidebar-section-label">Transactions</div>
+  <a href="purchase.html" class="sidebar-link"><span class="icon">📥</span> Purchase Entry</a>
+  <a href="sales.html"    class="sidebar-link"><span class="icon">📤</span> Sales Entry</a>
+  <a href="vendor.html"   class="sidebar-link"><span class="icon">🤝</span> Vendor Bhav Cut</a>
+
+  <div class="sidebar-section-label">Master Data</div>
+  <a href="items.html"    class="sidebar-link"><span class="icon">💍</span> Items Master</a>
+  <a href="vendors.html"  class="sidebar-link"><span class="icon">👥</span> Vendors Master</a>
+</aside>
+
+<!-- ── Settings Modal ── -->
+<div class="modal-overlay" id="settings-modal" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h2>⚙️ Application Settings</h2>
+    <p class="modal-sub">Configure your Google Apps Script Web App URL to sync all data to Google Sheets.</p>
+    <div class="fg">
+      <label>Google Apps Script Web App URL</label>
+      <input type="url" id="modal-script-url" placeholder="https://script.google.com/macros/s/…/exec">
+    </div>
+    <div style="background:var(--gold-pale);border:1px solid var(--gold-border);border-radius:10px;padding:16px;margin-top:16px;font-size:13px;color:var(--text-soft);line-height:1.8;">
+      <strong>Setup Steps:</strong><br>
+      1. Open Google Sheets → <em>Extensions → Apps Script</em><br>
+      2. Paste the <code>Code.gs</code> script provided<br>
+      3. Deploy → New deployment → Web App → Anyone<br>
+      4. Copy the URL and paste it above
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveSettings()">Save Settings</button>
+      <button class="btn btn-outline" onclick="closeSettings()">Cancel</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Items Master — Trade Manager</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.items-list { display:flex; flex-direction:column; gap:10px; }
+.item-row {
+  display:grid;
+  grid-template-columns: 200px 100px 100px 110px 1fr 80px;
+  align-items:center;
+  gap:12px;
+  padding:14px 18px;
+  background:var(--gold-pale);
+  border:1px solid var(--gold-border);
+  border-radius:var(--radius-sm);
+  font-size:13.5px;
+  transition:background 0.2s;
+}
+.item-row:hover { background:#f5eed8; }
+.item-row .item-name { font-weight:600; color:var(--dark); }
+.item-row .item-wt   { color:var(--text-soft); font-family:monospace; }
+.item-row .item-desc { font-size:12px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.item-row .item-total{ font-weight:700; color:var(--gold); }
+.list-header {
+  display:grid;
+  grid-template-columns: 200px 100px 100px 110px 1fr 80px;
+  gap:12px;
+  padding:8px 18px;
+  font-size:11px; font-weight:600; color:var(--text-muted);
+  text-transform:uppercase; letter-spacing:0.8px;
+  border-bottom:1px solid var(--gold-border);
+  margin-bottom:4px;
+}
+.cat-tabs { display:flex; gap:8px; margin-bottom:24px; }
+.cat-tab {
+  padding:8px 20px;
+  border-radius:99px;
+  font-size:13px; font-weight:600;
+  cursor:pointer; border:1.5px solid var(--gold-border);
+  color:var(--text-soft); background:transparent;
+  transition:all 0.2s;
+}
+.cat-tab.active { background:var(--dark); color:var(--gold-light); border-color:var(--dark); }
+.empty-state {
+  text-align:center; padding:40px;
+  color:var(--text-muted); font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <button class="btn-icon mobile-menu-btn" style="display:none;background:transparent;border:1px solid rgba(240,192,64,0.2);color:var(--gold-light);" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+  <a href="dashboard.html" class="topbar-logo"><div class="logo-icon">💎</div>Trade Manager</a>
+  <div class="topbar-sep"></div>
+  <div class="topbar-user"><span>Hello, <strong id="topbar-user-name">—</strong></span><div class="topbar-avatar" id="topbar-avatar">?</div></div>
+  <button class="btn btn-outline btn-sm" onclick="openSettings()" style="border-color:rgba(240,192,64,0.2);color:var(--gold-light);">⚙ Settings</button>
+  <button class="topbar-logout" onclick="Auth.logout()">Sign Out</button>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section-label">Main</div>
+  <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+  <div class="sidebar-section-label">Transactions</div>
+  <a href="purchase.html" class="sidebar-link"><span class="icon">📥</span> Purchase Entry</a>
+  <a href="sales.html"    class="sidebar-link"><span class="icon">📤</span> Sales Entry</a>
+  <a href="vendor.html"   class="sidebar-link"><span class="icon">🤝</span> Vendor Bhav Cut</a>
+  <div class="sidebar-section-label">Master Data</div>
+  <a href="items.html"    class="sidebar-link active"><span class="icon">💍</span> Items Master</a>
+  <a href="vendors.html"  class="sidebar-link"><span class="icon">👥</span> Vendors Master</a>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-breadcrumb"><a href="dashboard.html">Home</a> › Items Master</div>
+      <h1>Items Master</h1>
+      <p>Manage item opening balances. These item names will appear in all form dropdowns.</p>
+    </div>
+    <button class="btn btn-gold" onclick="openAddModal()">+ Add Item</button>
+  </div>
+
+  <div class="cat-tabs">
+    <button class="cat-tab active" onclick="switchTab('Gold',this)">🪙 Gold Items</button>
+    <button class="cat-tab" onclick="switchTab('Silver',this)">🥈 Silver Items</button>
+  </div>
+
+  <div class="card">
+    <div class="list-header">
+      <span>Item Name</span><span>Weight (g)</span><span>Dabba (g)</span><span>Total (g)</span><span>Description</span><span>Actions</span>
+    </div>
+    <div class="items-list" id="items-list"></div>
+  </div>
+</main>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="item-modal" onclick="if(event.target===this)closeItemModal()">
+  <div class="modal">
+    <h2 id="modal-title">Add New Item</h2>
+    <p class="modal-sub">This item will be added to all relevant form dropdowns.</p>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="fg">
+        <label>Category <span class="req">*</span></label>
+        <select id="im-cat">
+          <option value="Gold">Gold</option>
+          <option value="Silver">Silver</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Item Name <span class="req">*</span></label>
+        <input type="text" id="im-name" placeholder="e.g. Necklace, Payal…">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div class="fg">
+          <label>Weight (g) <span class="req">*</span></label>
+          <input type="number" id="im-wt" min="0" step="0.001" placeholder="0.000" oninput="calcTotal()">
+        </div>
+        <div class="fg">
+          <label>Dabba Weight (g)</label>
+          <input type="number" id="im-dabba" min="0" step="0.001" placeholder="0.000" oninput="calcTotal()">
+        </div>
+        <div class="fg">
+          <label>Total Weight (g)</label>
+          <input type="number" id="im-total" readonly class="calc-field" placeholder="Auto">
+        </div>
+      </div>
+      <div class="fg">
+        <label>Description (optional)</label>
+        <textarea id="im-desc" rows="2" placeholder="Any notes about this item…"></textarea>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveItem()">Save Item</button>
+      <button class="btn btn-outline" onclick="closeItemModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settings-modal" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h2>⚙️ Settings</h2>
+    <p class="modal-sub">Google Apps Script URL</p>
+    <div class="fg"><input type="url" id="modal-script-url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveSettings()">Save</button>
+      <button class="btn btn-outline" onclick="closeSettings()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+const u = Auth.require();
+if(u) initTopbar();
+
+let currentTab = 'Gold';
+let editingId  = null;
+
+function switchTab(cat, btn) {
+  currentTab = cat;
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const items = Store.getItems(currentTab);
+  const list  = document.getElementById('items-list');
+
+  if (!items.length) {
+    list.innerHTML = '<div class="empty-state">No items yet. Click <strong>+ Add Item</strong> to add your first item.</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(it => `
+    <div class="item-row" id="ir-${it.id}">
+      <div class="item-name">${it.name}</div>
+      <div class="item-wt">${(it.weight||0).toFixed(3)}</div>
+      <div class="item-wt">${(it.dabbaWeight||0).toFixed(3)}</div>
+      <div class="item-total">${(it.totalWeight||0).toFixed(3)}</div>
+      <div class="item-desc" title="${it.description||''}">${it.description||'—'}</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="editItem('${it.id}')">✏️</button>
+        ${Auth.isAdmin()?`<button class="btn btn-danger btn-sm" onclick="deleteItem('${it.id}')">✕</button>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'Add New Item';
+  document.getElementById('im-cat').value  = currentTab;
+  document.getElementById('im-name').value = '';
+  document.getElementById('im-wt').value   = '';
+  document.getElementById('im-dabba').value= '';
+  document.getElementById('im-total').value= '';
+  document.getElementById('im-desc').value = '';
+  document.getElementById('item-modal').classList.add('open');
+}
+
+function editItem(id) {
+  const items = Store.getItems(currentTab);
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'Edit Item';
+  document.getElementById('im-cat').value  = currentTab;
+  document.getElementById('im-name').value = it.name;
+  document.getElementById('im-wt').value   = it.weight;
+  document.getElementById('im-dabba').value= it.dabbaWeight;
+  document.getElementById('im-total').value= it.totalWeight;
+  document.getElementById('im-desc').value = it.description||'';
+  document.getElementById('item-modal').classList.add('open');
+}
+
+function deleteItem(id) {
+  if (!confirm('Delete this item? It will be removed from all dropdowns.')) return;
+  const key   = currentTab === 'Gold' ? 'goldItems' : 'silverItems';
+  const items = Store.get(key).filter(x => x.id !== id);
+  Store.set(key, items);
+  toast('Item deleted.','info');
+  renderList();
+}
+
+function closeItemModal() {
+  document.getElementById('item-modal').classList.remove('open');
+  editingId = null;
+}
+
+function calcTotal() {
+  const wt    = parseFloat(document.getElementById('im-wt').value)    || 0;
+  const dabba = parseFloat(document.getElementById('im-dabba').value) || 0;
+  const tot   = wt + dabba;
+  document.getElementById('im-total').value = tot ? tot.toFixed(3) : '';
+}
+
+function saveItem() {
+  const cat   = document.getElementById('im-cat').value;
+  const name  = document.getElementById('im-name').value.trim();
+  const wt    = parseFloat(document.getElementById('im-wt').value)    || 0;
+  const dabba = parseFloat(document.getElementById('im-dabba').value) || 0;
+  const total = parseFloat(document.getElementById('im-total').value) || (wt+dabba);
+  const desc  = document.getElementById('im-desc').value.trim();
+
+  if (!name) { toast('Item name is required.','error'); return; }
+  if (!wt)   { toast('Weight is required.','error'); return; }
+
+  const key   = cat === 'Gold' ? 'goldItems' : 'silverItems';
+  const items = Store.get(key);
+
+  if (editingId) {
+    const idx = items.findIndex(x => x.id === editingId);
+    if (idx > -1) items[idx] = { ...items[idx], name, weight:wt, dabbaWeight:dabba, totalWeight:total, description:desc };
+    Store.set(key, items);
+    toast('Item updated!','success');
+  } else {
+    // Check duplicate name
+    if (items.some(x => x.name.toLowerCase() === name.toLowerCase())) {
+      toast('An item with this name already exists.','error'); return;
+    }
+    const newItem = { id:`${cat[0]}I${Date.now()}`, name, weight:wt, dabbaWeight:dabba, totalWeight:total, description:desc };
+    items.push(newItem);
+    Store.set(key, items);
+    toast('Item added!','success');
+  }
+
+  currentTab = cat;
+  closeItemModal();
+  renderList();
+
+  // Sync to sheets if URL set
+  if (Config.scriptUrl) {
+    API.post({ form:'ItemMaster', action: editingId?'update':'add', category:cat, name, weight:wt, dabbaWeight:dabba, totalWeight:total, description:desc })
+      .catch(() => {});
+  }
+}
+
+renderList();
+</script>
+</body>
+</html>

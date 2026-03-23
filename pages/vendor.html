@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vendor Bhav Cut — Trade Manager</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.calc-showcase {
+  background:var(--dark2);
+  border-radius:var(--radius-lg);
+  padding:28px 32px;
+  display:flex; align-items:center; justify-content:space-between; gap:24px;
+  margin-top:24px;
+}
+.calc-showcase .eq { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.eq-part { text-align:center; }
+.eq-part .label { font-size:10px; color:rgba(240,192,64,0.4); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+.eq-part .val {
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px; font-weight:700; color:var(--gold-light);
+  min-width:80px;
+}
+.eq-op { font-size:28px; color:rgba(240,192,64,0.3); font-weight:300; }
+.eq-result .val { color:var(--gold-light); font-size:34px; }
+.eq-result .label { color:rgba(240,192,64,0.6); }
+
+.balance-pair {
+  display:grid; grid-template-columns:1fr 1fr; gap:16px;
+  margin-top:24px;
+}
+.bal-box {
+  background:var(--gold-pale);
+  border:1.5px solid var(--gold-border);
+  border-radius:var(--radius);
+  padding:18px 20px;
+}
+.bal-box.given {
+  background:var(--success-pale);
+  border-color:rgba(26,122,74,0.25);
+}
+.bal-box label { font-size:11px; font-weight:600; color:var(--text-soft); text-transform:uppercase; letter-spacing:0.6px; display:block; margin-bottom:8px; }
+.bal-box input { width:100%; padding:10px 14px; border:1.5px solid var(--gold-border); border-radius:var(--radius-sm); font-family:'Outfit',sans-serif; font-size:15px; font-weight:600; color:var(--dark); background:white; outline:none; transition:border-color 0.2s; }
+.bal-box input:focus { border-color:var(--gold-mid); }
+.bal-box.given input { border-color:rgba(26,122,74,0.3); color:var(--success); }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <button class="btn-icon mobile-menu-btn" style="display:none;background:transparent;border:1px solid rgba(240,192,64,0.2);color:var(--gold-light);" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+  <a href="dashboard.html" class="topbar-logo"><div class="logo-icon">💎</div>Trade Manager</a>
+  <div class="topbar-sep"></div>
+  <div class="topbar-user"><span>Hello, <strong id="topbar-user-name">—</strong></span><div class="topbar-avatar" id="topbar-avatar">?</div></div>
+  <button class="btn btn-outline btn-sm" onclick="openSettings()" style="border-color:rgba(240,192,64,0.2);color:var(--gold-light);">⚙ Settings</button>
+  <button class="topbar-logout" onclick="Auth.logout()">Sign Out</button>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section-label">Main</div>
+  <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+  <div class="sidebar-section-label">Transactions</div>
+  <a href="purchase.html" class="sidebar-link"><span class="icon">📥</span> Purchase Entry</a>
+  <a href="sales.html"    class="sidebar-link"><span class="icon">📤</span> Sales Entry</a>
+  <a href="vendor.html"   class="sidebar-link active"><span class="icon">🤝</span> Vendor Bhav Cut</a>
+  <div class="sidebar-section-label">Master Data</div>
+  <a href="items.html"    class="sidebar-link"><span class="icon">💍</span> Items Master</a>
+  <a href="vendors.html"  class="sidebar-link"><span class="icon">👥</span> Vendors Master</a>
+</aside>
+
+<main class="main" style="max-width:820px;">
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-breadcrumb"><a href="dashboard.html">Home</a> › Vendor Bhav Cut</div>
+      <h1>Vendor Bhav Cut</h1>
+      <p>Record bhav cut fine weight, rate, and settlement details for vendor balance updates.</p>
+    </div>
+    <button class="btn btn-outline" onclick="resetForm()">↺ Reset</button>
+  </div>
+
+  <!-- Vendor Info -->
+  <div class="card mb-24">
+    <div class="card-title">🧾 Vendor Details</div>
+    <div class="form-grid form-grid-3">
+      <div class="fg">
+        <label>Date <span class="req">*</span></label>
+        <input type="date" id="v-date" required>
+      </div>
+      <div class="fg">
+        <label>Category <span class="req">*</span></label>
+        <select id="v-category" onchange="onCatChange()">
+          <option value="">Select Category</option>
+          <option value="Gold">Gold</option>
+          <option value="Silver">Silver</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Vendor <span class="req">*</span></label>
+        <select id="v-vendor">
+          <option value="">Select Category First</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bhav Cut Calc -->
+  <div class="card mb-24">
+    <div class="card-title">📐 Bhav Cut Calculation</div>
+    <div class="form-grid form-grid-2">
+      <div class="fg">
+        <label>Bhav Cut Fine Weight (g) <span class="req">*</span></label>
+        <input type="number" id="v-fine" min="0" step="0.001" placeholder="0.000" oninput="calcAmt()">
+      </div>
+      <div class="fg">
+        <label>Rate (₹/g) <span class="req">*</span></label>
+        <input type="number" id="v-rate" min="0" step="0.01" placeholder="0.00" oninput="calcAmt()">
+      </div>
+    </div>
+
+    <div class="calc-showcase">
+      <div class="eq">
+        <div class="eq-part">
+          <div class="label">Fine Weight</div>
+          <div class="val" id="eq-fine">—</div>
+        </div>
+        <div class="eq-op">×</div>
+        <div class="eq-part">
+          <div class="label">Rate</div>
+          <div class="val" id="eq-rate">—</div>
+        </div>
+        <div class="eq-op">=</div>
+        <div class="eq-part eq-result">
+          <div class="label">Calculated Amount</div>
+          <div class="val" id="eq-result">₹ 0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="balance-pair">
+      <div class="bal-box">
+        <label>Calculated Amount (₹)</label>
+        <input type="number" id="v-amount" readonly placeholder="Auto-calculated">
+      </div>
+      <div class="bal-box given">
+        <label>Amount Given (₹)</label>
+        <input type="number" id="v-given" min="0" step="0.01" placeholder="Enter amount paid">
+      </div>
+    </div>
+  </div>
+
+  <!-- Remarks -->
+  <div class="card mb-24">
+    <div class="card-title">📝 Additional Notes</div>
+    <div class="fg">
+      <label>Remarks (optional)</label>
+      <textarea id="v-remarks" placeholder="Any notes about this bhav cut settlement…" rows="3"></textarea>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="card">
+    <div class="flex flex-end gap-12">
+      <button class="btn btn-gold btn-lg" id="submit-btn" onclick="submitVendor()">
+        💾 Save to Google Sheets
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settings-modal" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h2>⚙️ Settings</h2>
+    <p class="modal-sub">Google Apps Script URL</p>
+    <div class="fg"><input type="url" id="modal-script-url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveSettings()">Save</button>
+      <button class="btn btn-outline" onclick="closeSettings()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+const u = Auth.require();
+if(u) initTopbar();
+
+function onCatChange() {
+  const cat = document.getElementById('v-category').value;
+  fillSelect(document.getElementById('v-vendor'), Store.getVendors(cat), 'name','name','Select Vendor');
+}
+
+function calcAmt() {
+  const fine = parseFloat(document.getElementById('v-fine').value) || 0;
+  const rate = parseFloat(document.getElementById('v-rate').value) || 0;
+  const amt  = fine * rate;
+  document.getElementById('eq-fine').textContent   = fine ? fine.toFixed(3)+'g' : '—';
+  document.getElementById('eq-rate').textContent   = rate ? '₹'+rate.toFixed(2) : '—';
+  document.getElementById('eq-result').textContent = '₹ '+amt.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('v-amount').value        = amt ? amt.toFixed(2) : '';
+}
+
+async function submitVendor() {
+  const date    = document.getElementById('v-date').value;
+  const cat     = document.getElementById('v-category').value;
+  const vendor  = document.getElementById('v-vendor').value;
+  const fine    = document.getElementById('v-fine').value;
+  const rate    = document.getElementById('v-rate').value;
+  const amount  = document.getElementById('v-amount').value;
+  const given   = document.getElementById('v-given').value;
+  const remarks = document.getElementById('v-remarks').value;
+
+  if (!date)   { toast('Please select date.','error'); return; }
+  if (!cat)    { toast('Please select category.','error'); return; }
+  if (!vendor) { toast('Please select vendor.','error'); return; }
+  if (!fine||!rate) { toast('Enter fine weight and rate.','error'); return; }
+
+  const payload = { form:'VendorBhavCut', date, category:cat, vendor, fineWeight:fine, rate, amount, amountGiven:given||'0', remarks, timestamp:new Date().toISOString() };
+
+  if (!Config.scriptUrl) { toast('Google Sheets not configured.','error'); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled=true; btn.textContent='⏳ Saving…';
+  showLoader();
+
+  try {
+    await API.post(payload);
+    toast('✅ Vendor bhav cut saved to Google Sheets!','success');
+    resetForm();
+  } catch(e) {
+    toast('❌ '+e.message,'error');
+  } finally {
+    btn.disabled=false; btn.textContent='💾 Save to Google Sheets';
+    hideLoader();
+  }
+}
+
+function resetForm() {
+  ['v-fine','v-rate','v-amount','v-given','v-remarks'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('v-category').value='';
+  document.getElementById('v-vendor').innerHTML='<option>Select Category First</option>';
+  document.getElementById('eq-fine').textContent='—';
+  document.getElementById('eq-rate').textContent='—';
+  document.getElementById('eq-result').textContent='₹ 0.00';
+}
+
+document.getElementById('v-date').valueAsDate = new Date();
+</script>
+</body>
+</html>

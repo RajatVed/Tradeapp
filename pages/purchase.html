@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purchase Entry — Trade Manager</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.summary-bar {
+  background:var(--dark2);
+  border:1px solid rgba(240,192,64,0.15);
+  border-radius:var(--radius);
+  padding:16px 24px;
+  display:flex; flex-wrap:wrap; gap:24px;
+  margin-bottom:20px;
+}
+.summary-item { display:flex; flex-direction:column; gap:2px; }
+.summary-item label { font-size:10px; font-weight:600; color:rgba(240,192,64,0.4); text-transform:uppercase; letter-spacing:1px; }
+.summary-item span  { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700; color:var(--gold-light); }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <button class="btn-icon mobile-menu-btn" style="display:none;background:transparent;border:1px solid rgba(240,192,64,0.2);color:var(--gold-light);" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+  <a href="dashboard.html" class="topbar-logo"><div class="logo-icon">💎</div>Trade Manager</a>
+  <div class="topbar-sep"></div>
+  <div class="topbar-user"><span>Hello, <strong id="topbar-user-name">—</strong></span><div class="topbar-avatar" id="topbar-avatar">?</div></div>
+  <button class="btn btn-outline btn-sm" onclick="openSettings()" style="border-color:rgba(240,192,64,0.2);color:var(--gold-light);">⚙ Settings</button>
+  <button class="topbar-logout" onclick="Auth.logout()">Sign Out</button>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section-label">Main</div>
+  <a href="dashboard.html" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+  <div class="sidebar-section-label">Transactions</div>
+  <a href="purchase.html" class="sidebar-link active"><span class="icon">📥</span> Purchase Entry</a>
+  <a href="sales.html"    class="sidebar-link"><span class="icon">📤</span> Sales Entry</a>
+  <a href="vendor.html"   class="sidebar-link"><span class="icon">🤝</span> Vendor Bhav Cut</a>
+  <div class="sidebar-section-label">Master Data</div>
+  <a href="items.html"    class="sidebar-link"><span class="icon">💍</span> Items Master</a>
+  <a href="vendors.html"  class="sidebar-link"><span class="icon">👥</span> Vendors Master</a>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-breadcrumb"><a href="dashboard.html">Home</a> › Purchase Entry</div>
+      <h1>Purchase Entry</h1>
+      <p>Record items purchased from vendors. All rows share the same bill date & vendor.</p>
+    </div>
+    <button class="btn btn-outline" onclick="resetForm()">↺ Reset Form</button>
+  </div>
+
+  <!-- Bill Info -->
+  <div class="card mb-24">
+    <div class="card-title">📋 Bill Information</div>
+    <div class="form-grid form-grid-3">
+      <div class="fg">
+        <label>Date <span class="req">*</span></label>
+        <input type="date" id="p-date" required>
+      </div>
+      <div class="fg">
+        <label>Category <span class="req">*</span></label>
+        <select id="p-category" onchange="onCategoryChange()">
+          <option value="">Select Category</option>
+          <option value="Gold">Gold</option>
+          <option value="Silver">Silver</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Vendor <span class="req">*</span></label>
+        <select id="p-vendor">
+          <option value="">Select Category First</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Running Summary -->
+  <div class="summary-bar" id="summary-bar">
+    <div class="summary-item"><label>Total Rows</label><span id="sum-rows">0</span></div>
+    <div class="summary-item"><label>Total Gross Wt</label><span id="sum-gross">0.000 g</span></div>
+    <div class="summary-item"><label>Total Net Wt</label><span id="sum-net">0.000 g</span></div>
+    <div class="summary-item"><label>Total Fine</label><span id="sum-fine">0.000 g</span></div>
+    <div class="summary-item"><label>Total Pieces</label><span id="sum-pcs">0</span></div>
+  </div>
+
+  <!-- Items Table -->
+  <div class="card">
+    <div class="items-toolbar">
+      <div class="card-title" style="margin-bottom:0;border-bottom:none;padding-bottom:0">📦 Items List</div>
+      <button class="btn btn-primary btn-sm" onclick="addRow()">+ Add Item Row</button>
+    </div>
+
+    <div class="table-wrap mt-16">
+      <table class="items-table" id="items-table">
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th style="min-width:150px">Item Name</th>
+            <th style="min-width:100px">Weight (g)</th>
+            <th style="min-width:100px">Less Wt (g)</th>
+            <th style="min-width:100px">Net Weight</th>
+            <th style="min-width:100px">Fine (g)</th>
+            <th style="min-width:90px">Purity %</th>
+            <th style="min-width:70px">Pieces</th>
+            <th style="min-width:130px">Photos</th>
+            <th style="width:44px"></th>
+          </tr>
+        </thead>
+        <tbody id="items-body"></tbody>
+      </table>
+    </div>
+
+    <div class="flex flex-end gap-12 mt-24">
+      <div id="submit-status"></div>
+      <button class="btn btn-gold btn-lg" id="submit-btn" onclick="submitPurchase()">
+        💾 Save to Google Sheets
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settings-modal" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h2>⚙️ Settings</h2>
+    <p class="modal-sub">Google Apps Script Web App URL</p>
+    <div class="fg"><input type="url" id="modal-script-url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveSettings()">Save</button>
+      <button class="btn btn-outline" onclick="closeSettings()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+const u = Auth.require();
+if(u) initTopbar();
+
+let rowCount = 0;
+let currentCategory = '';
+let photoFiles = {}; // rowId -> FileList
+
+// ── Category change ─────────────────────────────────────────────
+function onCategoryChange() {
+  currentCategory = document.getElementById('p-category').value;
+  const vendorSel = document.getElementById('p-vendor');
+  const vendors = Store.getVendors(currentCategory);
+  fillSelect(vendorSel, vendors, 'name', 'name', 'Select Vendor');
+
+  // Update all existing item dropdowns
+  document.querySelectorAll('.item-sel').forEach(s => refreshItemDropdown(s));
+}
+
+function refreshItemDropdown(sel) {
+  const cur = sel.value;
+  const items = currentCategory ? Store.getItems(currentCategory) : [];
+  fillSelect(sel, items, 'name', 'name', 'Select Item');
+  if (cur) sel.value = cur;
+}
+
+// ── Add row ─────────────────────────────────────────────────────
+function addRow() {
+  const id = ++rowCount;
+  const tbody = document.getElementById('items-body');
+  const tr = document.createElement('tr');
+  tr.id = `row-${id}`;
+  tr.innerHTML = `
+    <td style="color:var(--text-muted);font-size:12px;text-align:center">${id}</td>
+    <td>
+      <select class="item-sel" id="iname-${id}">
+        <option value="">Select Item</option>
+      </select>
+    </td>
+    <td><input type="number" id="wt-${id}"   min="0" step="0.001" placeholder="0.000" oninput="calcRow(${id})"></td>
+    <td><input type="number" id="less-${id}" min="0" step="0.001" placeholder="0.000" oninput="calcRow(${id})"></td>
+    <td><input type="number" id="net-${id}"  readonly class="calc-field" placeholder="Auto" tabindex="-1"></td>
+    <td><input type="number" id="fine-${id}" min="0" step="0.001" placeholder="0.000" oninput="calcRow(${id})"></td>
+    <td><input type="number" id="pur-${id}"  readonly class="calc-field" placeholder="Auto" tabindex="-1"></td>
+    <td><input type="number" id="pcs-${id}"  min="1" step="1" value="1" oninput="updateSummary()"></td>
+    <td>
+      <input type="file" id="photos-${id}" class="photo-input" accept="image/*" multiple onchange="previewPhotos(${id})">
+      <div class="photo-strip" id="preview-${id}"></div>
+    </td>
+    <td><button class="btn-icon" onclick="removeRow(${id})" title="Remove row">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+  refreshItemDropdown(document.getElementById(`iname-${id}`));
+  updateSummary();
+}
+
+function removeRow(id) {
+  document.getElementById(`row-${id}`)?.remove();
+  delete photoFiles[id];
+  updateSummary();
+}
+
+// ── Calculations ─────────────────────────────────────────────────
+function calcRow(id) {
+  const wt   = parseFloat(document.getElementById(`wt-${id}`).value)   || 0;
+  const less = parseFloat(document.getElementById(`less-${id}`).value) || 0;
+  const fine = parseFloat(document.getElementById(`fine-${id}`).value) || 0;
+  const net  = Math.max(0, wt - less);
+  document.getElementById(`net-${id}`).value  = net  ? net.toFixed(3)  : '';
+  document.getElementById(`pur-${id}`).value  = (net > 0 && fine > 0) ? ((fine/net)*100).toFixed(2) : '';
+  updateSummary();
+}
+
+function updateSummary() {
+  let rows=0, gross=0, net=0, fine=0, pcs=0;
+  document.querySelectorAll('#items-body tr').forEach(tr => {
+    const id = tr.id.replace('row-','');
+    const w = parseFloat(document.getElementById(`wt-${id}`)?.value)||0;
+    if (w > 0 || document.getElementById(`iname-${id}`)?.value) rows++;
+    gross += w;
+    net   += parseFloat(document.getElementById(`net-${id}`)?.value)  || 0;
+    fine  += parseFloat(document.getElementById(`fine-${id}`)?.value) || 0;
+    pcs   += parseInt(document.getElementById(`pcs-${id}`)?.value)    || 0;
+  });
+  document.getElementById('sum-rows').textContent  = document.querySelectorAll('#items-body tr').length;
+  document.getElementById('sum-gross').textContent = gross.toFixed(3)+' g';
+  document.getElementById('sum-net').textContent   = net.toFixed(3)+' g';
+  document.getElementById('sum-fine').textContent  = fine.toFixed(3)+' g';
+  document.getElementById('sum-pcs').textContent   = pcs;
+}
+
+// ── Photo preview ─────────────────────────────────────────────────
+function previewPhotos(id) {
+  const files = document.getElementById(`photos-${id}`).files;
+  photoFiles[id] = files;
+  const prev = document.getElementById(`preview-${id}`);
+  prev.innerHTML = '';
+  [...files].forEach(f => {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(f);
+    prev.appendChild(img);
+  });
+}
+
+// ── Submit ────────────────────────────────────────────────────────
+async function submitPurchase() {
+  const date = document.getElementById('p-date').value;
+  const cat  = document.getElementById('p-category').value;
+  const vendor = document.getElementById('p-vendor').value;
+
+  if (!date) { toast('Please select a date.','error'); return; }
+  if (!cat)  { toast('Please select a category.','error'); return; }
+  if (!vendor){ toast('Please select a vendor.','error'); return; }
+
+  const rows = [];
+  let hasData = false;
+
+  for (const tr of document.querySelectorAll('#items-body tr')) {
+    const id = tr.id.replace('row-','');
+    const name = document.getElementById(`iname-${id}`)?.value;
+    if (!name) continue;
+    hasData = true;
+    rows.push({
+      itemName:   name,
+      weight:     document.getElementById(`wt-${id}`)?.value   || '0',
+      lessWeight: document.getElementById(`less-${id}`)?.value || '0',
+      netWeight:  document.getElementById(`net-${id}`)?.value  || '0',
+      fine:       document.getElementById(`fine-${id}`)?.value || '0',
+      purity:     document.getElementById(`pur-${id}`)?.value  || '0',
+      pieces:     document.getElementById(`pcs-${id}`)?.value  || '1',
+      photoCount: photoFiles[id]?.length || 0,
+    });
+  }
+
+  if (!hasData) { toast('Add at least one item row with an item selected.','error'); return; }
+
+  const payload = { form:'Purchase', date, category:cat, vendor, rows, timestamp: new Date().toISOString() };
+
+  if (!Config.scriptUrl) {
+    toast('Google Sheets not configured. Check Settings.','error'); return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = '⏳ Saving…';
+  showLoader();
+
+  try {
+    await API.post(payload);
+    toast(`✅ ${rows.length} purchase row(s) saved to Google Sheets!`, 'success', 4000);
+    resetForm();
+  } catch(e) {
+    toast('❌ ' + e.message, 'error', 5000);
+  } finally {
+    btn.disabled = false; btn.textContent = '💾 Save to Google Sheets';
+    hideLoader();
+  }
+}
+
+function resetForm() {
+  document.getElementById('p-date').value = '';
+  document.getElementById('p-category').value = '';
+  document.getElementById('p-vendor').innerHTML = '<option>Select Category First</option>';
+  document.getElementById('items-body').innerHTML = '';
+  rowCount = 0; photoFiles = {}; currentCategory = '';
+  updateSummary();
+}
+
+// Init
+document.getElementById('p-date').valueAsDate = new Date();
+addRow();
+</script>
+</body>
+</html>
